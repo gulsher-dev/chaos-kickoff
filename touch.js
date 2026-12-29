@@ -29,6 +29,8 @@ if (matchMedia('(pointer: coarse)').matches) {
   addButton('▲', p2.up, p2.color, 'right', 2);
   addButton('◀', p2.left, p2.color, 'right', 1);
   addButton('▶', p2.right, p2.color, 'right', 0);
+    addButton('⚽', 'KeyS', p1.color, 'left', 3);
+  addButton('⚽', 'ArrowDown', p2.color, 'right', 3);
 
   document.body.insertAdjacentHTML('beforeend', '<div id="turn">Turn your phone sideways ↻</div>');
 
