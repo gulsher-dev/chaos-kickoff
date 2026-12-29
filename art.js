@@ -107,6 +107,11 @@ function drawPlayer(p) {
 
   // boot
   ctx.translate(2, 46);
+    if (p.kick > 0) { // swing the boot
+    const s = Math.sin(p.kick / 14 * Math.PI);
+    ctx.translate(s * 26, -s * 16);
+    ctx.rotate(-s * 0.9);
+  }
   shape(ctx, [-28, -10, -8, -12, 4, -4, 24, -2, 34, 6, 32, 10, -28, 10], '#222');
   shape(ctx, [-25, -7, -10, -9, 2, -1, 22, 1, 30, 6, -25, 6], p.color);
   line(ctx, [-8, -5, -2, 2], '#fff', 2);
@@ -151,7 +156,7 @@ function draw() {
   ctx.font = 'bold 40px Arial';
   ctx.fillText(p1.score + '  -  ' + p2.score, W / 2, 58);
   ctx.font = 'bold 16px Arial';
-  ctx.fillText('Red: A D W        Blue: Arrow keys', W / 2, 528);
+  ctx.fillText('Red: A D W, S = kick        Blue: Arrows, Down = kick', W / 2, 528);
   if (message) {
     ctx.font = 'bold 64px Arial';
     ctx.lineWidth = 8; ctx.strokeStyle = '#14213d';
