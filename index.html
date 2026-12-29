@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaos Kickoff</title>
+<style>
+  body { margin:0; height:100vh; display:flex; align-items:center; justify-content:center; background:#111; }
+  canvas { width:100%; max-width:960px; max-height:100vh; aspect-ratio:16/9; }
+</style>
+</head>
+<body>
+<canvas id="game" width="960" height="540"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const W = 960, H = 540, GROUND = 460;
+const GOAL_W = 70, GOAL_TOP = 280;
+const GRAVITY = 0.5, SPEED = 5, JUMP = 11;
+
+const keys = {};
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+function makePlayer(x, color, left, right, up, face) {
+  return { startX:x, x, y:GROUND-52, vx:0, vy:0, r:42, color, left, right, up, face, score:0 };
+}
+const p1 = makePlayer(220, '#e63946', 'KeyA', 'KeyD', 'KeyW', 1);
+const p2 = makePlayer(740, '#1d70d6', 'ArrowLeft', 'ArrowRight', 'ArrowUp', -1);
+const ball = { x:W/2, y:150, vx:0, vy:0, r:18 };
+let pause = 0, message = '';
+
+function resetPositions() {
+  for (const p of [p1, p2]) { p.x = p.startX; p.y = GROUND - 52; p.vx = 0; p.vy = 0; }
+  ball.x = W/2; ball.y = 150; ball.vx = Math.random() < 0.5 ? -2 : 2; ball.vy = 0;
+}
+
+function movePlayer(p) {
+  p.vx = (keys[p.right] ? SPEED : 0) - (keys[p.left] ? SPEED : 0);
+  const onGround = p.y >= GROUND - 52;
+  if (keys[p.up] && onGround) p.vy = -JUMP;
+  p.vy += GRAVITY;
+  p.x += p.vx;
+  p.y += p.vy;
+  if (p.y > GROUND - 52) { p.y = GROUND - 52; p.vy = 0; }
+  p.x = Math.max(p.r, Math.min(W - p.r, p.x));
+}
+
+// stops the two players from walking through each other
+function separatePlayers() {
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const overlap = p1.r + p2.r - d;
+  if (overlap > 0) {
+    p1.x -= dx / d * overlap / 2;
+    p2.x += dx / d * overlap / 2;
+  }
+}
+
+// bounces the ball off a circle or point
+function bounce(cx, cy, radius, vx, vy, power) {
+  const dx = ball.x - cx, dy = ball.y - cy;
+  const d = Math.hypot(dx, dy) || 1;
+  const min = radius + ball.r;
+  if (d >= min) return false;
+  const nx = dx / d, ny = dy / d;
+  ball.x = cx + nx * min;
+  ball.y = cy + ny * min;
+  const hit = (ball.vx - vx) * nx + (ball.vy - vy) * ny;
+  if (hit < 0) {
+    ball.vx -= (1 + power) * hit * nx;
+    ball.vy -= (1 + power) * hit * ny;
+  }
+  return true;
+}
+
+function moveBall() {
+  ball.vy += GRAVITY * 0.7;
+  ball.x += ball.vx;
+  ball.y += ball.vy;
+  ball.vx *= 0.995;
+
+  bounce(p1.x, p1.y, p1.r, p1.vx, p1.vy, 0.8);
+  bounce(p2.x, p2.y, p2.r, p2.vx, p2.vy, 0.8);
+
+  // top of each goal
+  for (const [from, to, push] of [[0, GOAL_W, 0.3], [W - GOAL_W, W, -0.3]]) {
+    const cx = Math.max(from, Math.min(to, ball.x));
+    if (bounce(cx, GOAL_TOP, 4, 0, 0, 0.7) && ball.y < GOAL_TOP) ball.vx += push;
+  }
+
+  const max = 15;
+  ball.vx = Math.max(-max, Math.min(max, ball.vx));
+  ball.vy = Math.max(-max, Math.min(max, ball.vy));
+
+  if (ball.y > GROUND - ball.r) { ball.y = GROUND - ball.r; ball.vy *= -0.75; ball.vx *= 0.98; }
+  if (ball.y < ball.r) { ball.y = ball.r; ball.vy *= -0.8; }
+  if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx) * 0.8; }
+  if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx) * 0.8; }
+}
+
+function checkGoal() {
+  if (ball.y < GOAL_TOP) return;
+  if (ball.x < GOAL_W - ball.r) scoreGoal(p2, 'BLUE SCORES!');
+  else if (ball.x > W - GOAL_W + ball.r) scoreGoal(p1, 'RED SCORES!');
+}
+
+function scoreGoal(player, text) {
+  player.score++;
+  message = text;
+  pause = 90;
+}
+
+function update() {
+  if (pause > 0) {
+    pause--;
+    if (pause === 0) { message = ''; resetPositions(); }
+    return;
+  }
+  movePlayer(p1);
+  movePlayer(p2);
+  separatePlayers();
+  moveBall();
+  checkGoal();
+}
+
+function circle(x, y, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawPlayer(p) {
+  circle(p.x, p.y, p.r, '#ffd6a5');
+  // hair
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r, Math.PI, 0);
+  ctx.fill();
+  // eyes and mouth
+  circle(p.x + p.face * 14, p.y + 6, 9, '#fff');
+  circle(p.x + p.face * 17, p.y + 6, 4, '#000');
+  ctx.fillStyle = '#7a2e2e';
+  ctx.fillRect(p.x + p.face * 14 - 9, p.y + 24, 18, 5);
+  // boot
+  ctx.fillStyle = p.color;
+  ctx.fillRect(p.x - 24 + p.face * 8, p.y + p.r - 4, 48, 14);
+}
+
+function drawGoal(x) {
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= GOAL_W; i += 14) {
+    ctx.beginPath(); ctx.moveTo(x + i, GOAL_TOP); ctx.lineTo(x + i, GROUND); ctx.stroke();
+  }
+  for (let j = GOAL_TOP; j <= GROUND; j += 18) {
+    ctx.beginPath(); ctx.moveTo(x, j); ctx.lineTo(x + GOAL_W, j); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x, GOAL_TOP - 4, GOAL_W, 8);
+}
+
+function draw() {
+  ctx.fillStyle = '#87ceeb';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#3a9d3a';
+  ctx.fillRect(0, GROUND, W, H - GROUND);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(W/2 - 2, GROUND, 4, H - GROUND);
+  drawGoal(0);
+  drawGoal(W - GOAL_W);
+  drawPlayer(p1);
+  drawPlayer(p2);
+  circle(ball.x, ball.y, ball.r, '#fff');
+  circle(ball.x, ball.y, 7, '#222');
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#111';
+  ctx.font = 'bold 48px Arial';
+  ctx.fillText(p1.score + '  -  ' + p2.score, W/2, 60);
+  ctx.font = '18px Arial';
+  ctx.fillText('Red: A D W        Blue: Arrow keys', W/2, 515);
+  if (message) {
+    ctx.font = 'bold 64px Arial';
+    ctx.fillText(message, W/2, 200);
+  }
+}
+
+// runs the game at the same speed on every screen
+let last = 0, stored = 0;
+function loop(time) {
+  stored += Math.min(time - last, 100);
+  last = time;
+  while (stored >= 1000/60) { update(); stored -= 1000/60; }
+  draw();
+  requestAnimationFrame(loop);
+}
+resetPositions();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
