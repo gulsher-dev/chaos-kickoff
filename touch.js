@@ -46,5 +46,5 @@ if (matchMedia('(pointer: coarse)').matches) {
 
   // hide the keyboard help on phones
   const write = ctx.fillText.bind(ctx);
-  ctx.fillText = (text, x, y) => { if (!text.startsWith('Red:')) write(text, x, y); };
+    ctx.fillText = (text, x, y) => { if (!String(text).startsWith('Red:')) write(text, x, y); };
 }
