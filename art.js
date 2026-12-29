@@ -156,7 +156,7 @@ function draw() {
   ctx.font = 'bold 40px Arial';
   ctx.fillText(p1.score + '  -  ' + p2.score, W / 2, 58);
   ctx.font = 'bold 16px Arial';
-  ctx.fillText('Red: A D W, S = kick        Blue: Arrows, Down = kick', W / 2, 528);
+    ctx.fillText('Red: A D W, G = kick        Blue: Arrows, L = kick', W / 2, 528);
   if (message) {
     ctx.font = 'bold 64px Arial';
     ctx.lineWidth = 8; ctx.strokeStyle = '#14213d';
