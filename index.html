@@ -10,13 +10,13 @@
 </style>
 </head>
 <body>
-<canvas id="game" width="960" height="540"></canvas>
+<canvas id="game" width="1200" height="675"></canvas>
 <script>
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
-const W = 960, H = 540, GROUND = 460;
-const GOAL_W = 70, GOAL_TOP = 280;
+const W = 1200, H = 675, GROUND = 590;
+const GOAL_W = 80, GOAL_TOP = 405;
 const GRAVITY = 0.5, SPEED = 5, JUMP = 11;
 
 const keys = {};
@@ -209,5 +209,6 @@ requestAnimationFrame(loop);
 <script src="sound.js"></script>
 <script src="select.js"></script>
 <script src="menufx.js"></script>
+<script src="stadium.js"></script>
 </body>
 </html>
