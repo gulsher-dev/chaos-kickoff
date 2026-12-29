@@ -1,6 +1,6 @@
-// Kicking: S for red, Down arrow for blue
-p1.kickKey = 'KeyS';
-p2.kickKey = 'ArrowDown';
+// Kicking: G for red, L for blue
+p1.kickKey = 'KeyG';
+p2.kickKey = 'KeyL';
 
 function handleKick(p) {
   if (p.kick > 0) p.kick--;
