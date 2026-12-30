@@ -40,7 +40,7 @@ function cheer() {
   const filter = audio.createBiquadFilter();
   filter.frequency.value = 500;
   noise.connect(filter);
-  fade(noise, 0.15, 1.4, filter);
+  fade(noise, 0.08, 1.4, filter);
 }
 
 const whistle = () => tone(2300, 2100, 0.45, 0.15, 'square');
