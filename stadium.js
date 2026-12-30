@@ -155,7 +155,7 @@ function crowdVolume() {
     noise.start();
   }
   let volume = 0;
-    if (!inMenu && !muted) volume = party > 0 ? 0.45 : 0.03;
+      if (!inMenu && !muted) volume = party > 0 ? 0.12 : 0;
   crowdGain.gain.setTargetAtTime(volume, audio.currentTime, 0.25);
 }
 
